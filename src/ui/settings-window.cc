@@ -1,5 +1,6 @@
 #include "settings-window.hh"
 
+#include "a11y.hh"
 #include "../models/account.hh"
 #include "../util/util.hh"
 
@@ -13,7 +14,7 @@ const char* kQuoteKeys[] = {"prefix", "none"};
 }  // namespace
 
 SettingsWindow::SettingsWindow(Application& app)
-    : Gtk::ApplicationWindow(app), app_(app) {
+    : Gtk::ApplicationWindow(), app_(app) {
   set_title("Aria Mail — Settings");
   set_default_size(560, 640);
   set_titlebar(header_);
@@ -68,7 +69,7 @@ void SettingsWindow::add_switch(Gtk::Box* section, const Glib::ustring& label,
   auto* sw = Gtk::make_managed<Gtk::Switch>();
   sw->set_halign(Gtk::Align::END);
   sw->set_valign(Gtk::Align::CENTER);
-  sw->set_accessible_name(label);
+  set_accessible_name(*sw, label);
   app_.settings()->bind(key, sw->property_active());
   row->append(*l);
   row->append(*sw);
@@ -84,7 +85,7 @@ void SettingsWindow::add_spin(Gtk::Box* section, const Glib::ustring& label,
   auto* sp = Gtk::make_managed<Gtk::SpinButton>();
   sp->set_range(lo, hi);
   sp->set_increments(1, 5);
-  sp->set_accessible_name(label);
+  set_accessible_name(*sp, label);
   app_.settings()->bind(key, sp->property_value());
   row->append(*l);
   row->append(*sp);
@@ -122,11 +123,11 @@ void SettingsWindow::build_accounts_section() {
 
 void SettingsWindow::build_reading_section() {
   auto* s = add_section("Reading");
-  add_entry(*s, "Message _font:", "font-family",
+  add_entry(s, "Message _font:", "font-family",
             "System default (e.g. Sans)");
-  add_spin(*s, "Font _size:", "font-size", 8, 48);
-  add_switch(*s, "Use a monospace font", "use-monospace");
-  add_switch(*s, "Show message headers above the body", "show-headers");
+  add_spin(s, "Font _size:", "font-size", 8, 48);
+  add_switch(s, "Use a monospace font", "use-monospace");
+  add_switch(s, "Show message headers above the body", "show-headers");
 
   auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
   auto* l = Gtk::make_managed<Gtk::Label>();
@@ -135,7 +136,7 @@ void SettingsWindow::build_reading_section() {
   l->set_hexpand(true);
   theme_model_ = Gtk::StringList::create({"System", "Light", "Dark"});
   theme_dd_.set_model(theme_model_);
-  theme_dd_.set_accessible_name("Color scheme");
+  set_accessible_name(theme_dd_, "Color scheme");
   l->set_mnemonic_widget(theme_dd_);
   std::string t = app_.settings()->get_string("theme");
   theme_dd_.set_selected(t == "light" ? 1 : (t == "dark" ? 2 : 0));
@@ -156,7 +157,7 @@ void SettingsWindow::build_composing_section() {
   quote_model_ = Gtk::StringList::create({"Prefix with > (recommended)",
                                           "Don't quote"});
   quote_dd_.set_model(quote_model_);
-  quote_dd_.set_accessible_name("Reply quoting style");
+  set_accessible_name(quote_dd_, "Reply quoting style");
   l->set_mnemonic_widget(quote_dd_);
   std::string q = app_.settings()->get_string("reply-quote-style");
   quote_dd_.set_selected(q == "none" ? 1 : 0);
@@ -169,7 +170,7 @@ void SettingsWindow::build_composing_section() {
 
 void SettingsWindow::build_mail_section() {
   auto* s = add_section("Mail checking");
-  add_switch(*s, "Check for mail on startup", "check-on-startup");
+  add_switch(s, "Check for mail on startup", "check-on-startup");
 
   // The auto-refresh switch is built by hand (not via add_switch) so we can
   // grey out the "every N minutes" spinner when it is off.
@@ -181,7 +182,7 @@ void SettingsWindow::build_mail_section() {
   ar_l->set_wrap();
   ar_l->set_mnemonic_widget(auto_refresh_sw_);
   auto_refresh_sw_.set_halign(Gtk::Align::END);
-  auto_refresh_sw_.set_accessible_name("Check automatically");
+  set_accessible_name(auto_refresh_sw_, "Check automatically");
   app_.settings()->bind("auto-refresh", auto_refresh_sw_.property_active());
   ar_row->append(*ar_l);
   ar_row->append(auto_refresh_sw_);
@@ -194,7 +195,7 @@ void SettingsWindow::build_mail_section() {
   l->set_hexpand(true);
   interval_spin_.set_range(1, 360);
   interval_spin_.set_increments(1, 5);
-  interval_spin_.set_accessible_name("Minutes between checks");
+  set_accessible_name(interval_spin_, "Minutes between checks");
   l->set_mnemonic_widget(interval_spin_);
   app_.settings()->bind("refresh-interval-minutes", interval_spin_.property_value());
   row->append(*l);
@@ -212,8 +213,8 @@ void SettingsWindow::update_interval_sensitivity() {
 
 void SettingsWindow::build_a11y_section() {
   auto* s = add_section("Accessibility");
-  add_switch(*s, "Announce new mail through the screen reader", "announce-new-mail");
-  add_switch(*s, "Announce status changes (refreshing, sending, errors)",
+  add_switch(s, "Announce new mail through the screen reader", "announce-new-mail");
+  add_switch(s, "Announce status changes (refreshing, sending, errors)",
              "announce-actions");
   auto* note = Gtk::make_managed<Gtk::Label>(
       "These announcements use the standard AT-SPI live-region signal, so they "
@@ -235,7 +236,7 @@ void SettingsWindow::rebuild_accounts() {
     l->set_hexpand(true);
     auto* rm = Gtk::make_managed<Gtk::Button>("Remove");
     rm->set_tooltip_text("Remove this account and its stored password");
-    rm->set_accessible_name("Remove account " + a.email);
+    set_accessible_name(*rm, "Remove account " + a.email);
     rm->add_css_class("destructive-action");
     std::string id = a.id;
     rm->signal_clicked().connect([this, id]() { on_remove_account(id); });

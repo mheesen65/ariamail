@@ -169,7 +169,7 @@ void Application::action_about() {
   dlg->set_version(kVersion);
   dlg->set_comments("Accessible, secure email client for Linux");
   dlg->set_copyright("© 2026 Aria Mail contributors");
-  dlg->set_license_type(Gtk::License::LICENSE_MIT_X11);
+  dlg->set_license_type(Gtk::License::MIT_X11);
   dlg->set_website_label("Aria Mail");
   if (auto* active = get_active_window()) {
     dlg->set_transient_for(*active);

@@ -1,5 +1,6 @@
 #include "message-list.hh"
 
+#include "a11y.hh"
 #include <gtkmm.h>
 
 namespace aria {
@@ -53,7 +54,7 @@ class MessageRow : public Gtk::ListBoxRow {
 
     set_child(*box);
     apply_seen();
-    set_accessible_name(build_a11y());
+    set_accessible_name(*this, build_a11y());
   }
 
   void apply_seen() {
@@ -109,7 +110,7 @@ void MessageList::mark_seen(uint32_t uid) {
     if (row && row->uid == uid) {
       row->summary.seen = true;
       row->apply_seen();
-      row->set_accessible_name(row->build_a11y());
+      set_accessible_name(*row, row->build_a11y());
       break;
     }
   }

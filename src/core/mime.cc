@@ -9,6 +9,7 @@
 
 #include "mime.hh"
 
+#include "../config.hh"
 #include "../util/log.hh"
 #include "../util/util.hh"
 

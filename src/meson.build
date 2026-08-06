@@ -7,6 +7,7 @@ sources = files(
   'core/smtp-client.cc',
   'core/mail-service.cc',
   'ui/application.cc',
+  'ui/a11y.cc',
   'ui/setup-wizard.cc',
   'ui/main-window.cc',
   'ui/folder-pane.cc',

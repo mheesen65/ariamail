@@ -57,7 +57,7 @@ std::string imap_error(int r, const char* what) {
 // so the peer picks the right certificate. On Arch's GnuTLS build of libetpan
 // this is the strongest verification the public API allows us to enable.
 void ssl_setup(struct mailstream_ssl_context* ctx, void* data) {
-  const char* host = static_cast<const char*>(data);
+  char* host = static_cast<char*>(data);
   if (host && ctx) mailstream_ssl_set_server_name(ctx, host);
 }
 
@@ -170,8 +170,8 @@ std::string ImapClient::connect(const ServerConfig& cfg,
   if (!imap_ok(r)) return imap_error(r, "connect");
 
   if (cfg.tls == TlsMode::StartTls) {
-    r = mailimap_socket_starttls_with_server_name_callback(
-        pimpl_->session, cfg.host.c_str(), ssl_setup, pimpl_->host.data());
+    r = mailimap_socket_starttls_with_callback(
+        pimpl_->session, ssl_setup, pimpl_->host.data());
     if (!imap_ok(r)) return imap_error(r, "STARTTLS");
   }
 

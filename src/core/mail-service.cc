@@ -35,7 +35,7 @@ namespace {
 void post_to_main(std::function<void()> fn) {
   auto* f = new std::function<void()>(std::move(fn));
   g_main_context_invoke_full(
-      g_main_context_get_default(), G_PRIORITY_DEFAULT,
+      g_main_context_default(), G_PRIORITY_DEFAULT,
       [](gpointer data) -> gboolean {
         auto* f = static_cast<std::function<void()>*>(data);
         (*f)();

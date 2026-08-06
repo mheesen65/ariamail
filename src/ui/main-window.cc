@@ -1,5 +1,6 @@
 #include "main-window.hh"
 
+#include "a11y.hh"
 #include "composer-window.hh"
 
 #include "../util/util.hh"
@@ -29,11 +30,11 @@ std::string make_quote(const FullMessage& m) {
 }  // namespace
 
 MainWindow::MainWindow(Application& app)
-    : Gtk::ApplicationWindow(app), app_(app), alive_(std::make_shared<int>()) {
+    : Gtk::ApplicationWindow(), app_(app), alive_(std::make_shared<int>()) {
   set_title("Aria Mail");
-  set_default_size(app.settings()->get_int("window-width") ?: 1100,
-                  app.settings()->get_int("window-height") ?: 760);
-  if (app.settings()->get_boolean("maximized")) maximize();
+  set_default_size(app_.settings()->get_int("window-width") ?: 1100,
+                  app_.settings()->get_int("window-height") ?: 760);
+  if (app_.settings()->get_boolean("maximized")) maximize();
 
   build_header();
   build_body();
@@ -46,7 +47,7 @@ MainWindow::MainWindow(Application& app)
   app_.signal_accounts_changed.connect(
       sigc::mem_fun(*this, &MainWindow::on_accounts_changed));
 
-  app.settings()->signal_changed().connect(
+  app_.settings()->signal_changed().connect(
       sigc::hide(sigc::mem_fun(*this, &MainWindow::apply_preferences)));
   apply_preferences();
 
@@ -65,18 +66,18 @@ void MainWindow::build_header() {
 
   new_btn_.set_icon_name("mail-message-new");
   new_btn_.set_tooltip_text("New mail (Ctrl+N)");
-  new_btn_.set_accessible_name("New mail");
+  set_accessible_name(new_btn_, "New mail");
   new_btn_.set_action_name("app.new-mail");
 
   refresh_btn_.set_icon_name("view-refresh");
   refresh_btn_.set_tooltip_text("Refresh (Ctrl+R)");
-  refresh_btn_.set_accessible_name("Refresh mail");
+  set_accessible_name(refresh_btn_, "Refresh mail");
   refresh_btn_.set_action_name("app.refresh");
 
   build_menu();
   menu_btn_.set_icon_name("open-menu-symbolic");
   menu_btn_.set_tooltip_text("Menu");
-  menu_btn_.set_accessible_name("Menu");
+  set_accessible_name(menu_btn_, "Menu");
   menu_btn_.set_menu_model(menu_);
 
   header_.pack_start(new_btn_);
@@ -113,20 +114,20 @@ void MainWindow::build_body() {
 }
 
 void MainWindow::restore_geometry() {
-  int fp = app.settings()->get_int("folder-pane-width");
-  int mp = app.settings()->get_int("message-pane-width");
+  int fp = app_.settings()->get_int("folder-pane-width");
+  int mp = app_.settings()->get_int("message-pane-width");
   if (fp > 0) outer_.set_position(fp);
   if (mp > 0) inner_.set_position(mp);
 }
 
 void MainWindow::save_geometry() {
-  app.settings()->set_int("window-width", get_width());
-  app.settings()->set_int("window-height", get_height());
-  app.settings()->set_boolean("maximized", is_maximized());
+  app_.settings()->set_int("window-width", get_width());
+  app_.settings()->set_int("window-height", get_height());
+  app_.settings()->set_boolean("maximized", is_maximized());
   if (outer_.get_position() > 0)
-    app.settings()->set_int("folder-pane-width", outer_.get_position());
+    app_.settings()->set_int("folder-pane-width", outer_.get_position());
   if (inner_.get_position() > 0)
-    app.settings()->set_int("message-pane-width", inner_.get_position());
+    app_.settings()->set_int("message-pane-width", inner_.get_position());
 }
 
 void MainWindow::refresh() { do_refresh(true); }
@@ -245,7 +246,7 @@ void MainWindow::on_reply(ReplyKind kind) {
       }
       req.cc = util::trim(cc);
     }
-    if (app.settings()->get_string("reply-quote-style") == "prefix")
+    if (app_.settings()->get_string("reply-quote-style") == "prefix")
       req.quote_block = "\n\n" + make_quote(m);
     req.in_reply_to = m.message_id;
   }
@@ -255,7 +256,7 @@ void MainWindow::on_reply(ReplyKind kind) {
 void MainWindow::on_accounts_changed() { do_refresh(false); }
 
 void MainWindow::apply_preferences() {
-  auto s = app.settings();
+  auto s = app_.settings();
   message_view_.apply_font(s->get_string("font-family"), s->get_int("font-size"),
                              s->get_boolean("use-monospace"));
   message_view_.set_show_headers(s->get_boolean("show-headers"));
@@ -273,8 +274,8 @@ void MainWindow::set_busy(bool busy, const Glib::ustring& status) {
 }
 
 void MainWindow::announce(const Glib::ustring& msg) {
-  if (!app.settings()->get_boolean("announce-actions")) return;
-  status_.announce(msg, Gtk::AccessibleAnnouncementPriority::MEDIUM);
+  if (!app_.settings()->get_boolean("announce-actions")) return;
+  status_.announce(msg, Gtk::Accessible::AnnouncementPriority::MEDIUM);
 }
 
 }  // namespace aria

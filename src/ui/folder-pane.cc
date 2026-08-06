@@ -1,5 +1,6 @@
 #include "folder-pane.hh"
 
+#include "a11y.hh"
 #include "../util/util.hh"
 
 #include <gtkmm.h>
@@ -37,7 +38,7 @@ class FolderRow : public Gtk::ListBoxRow {
 
     std::string a11y = display;
     if (unread > 0) a11y += ", " + std::to_string(unread) + " unread";
-    set_accessible_name(a11y);
+    set_accessible_name(*this, a11y);
   }
 };
 }  // namespace

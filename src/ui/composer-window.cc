@@ -1,5 +1,6 @@
 #include "composer-window.hh"
 
+#include "a11y.hh"
 #include "../util/util.hh"
 
 #include <giomm/file.h>
@@ -111,25 +112,22 @@ ComposerWindow::ComposerWindow(Application& app, const Account& account,
 void ComposerWindow::on_attach() {
   auto dlg = Gtk::FileDialog::create();
   dlg->set_title("Attach files");
-  dlg->set_select_multiple(true);
   std::weak_ptr<void> weak(alive_);
-  dlg->open_multiple(*this, Glib::RefPtr<Gio::Cancellable>(),
+  dlg->open_multiple(*this,
                      [this, weak, dlg](Glib::RefPtr<Gio::AsyncResult>& res) {
                        auto guard = weak.lock();
                        if (!guard) return;
-                       Glib::RefPtr<Gio::ListModel> list;
+                       std::vector<Glib::RefPtr<Gio::File>> files;
                        try {
-                         list = dlg->open_multiple_finish(res);
+                         files = dlg->open_multiple_finish(res);
                        } catch (const Glib::Error&) {
                          return;
                        }
-                       if (!list) return;
-                       for (guint i = 0; i < list->get_n_items(); ++i) {
-                         auto file = std::dynamic_pointer_cast<Gio::File>(list->get_item(i));
+                       for (const auto& file : files) {
                          if (file) attachments_.push_back(file->get_path());
                        }
                        rebuild_attach_list();
-                       announce(std::to_string(list->get_n_items()) +
+                       announce(std::to_string(files.size()) +
                                 " files attached.");
                      });
 }
@@ -152,7 +150,7 @@ void ComposerWindow::rebuild_attach_list() {
     lab->set_hexpand(true);
     auto* rm = Gtk::make_managed<Gtk::Button>("Remove");
     rm->set_tooltip_text("Remove " + Glib::path_get_basename(attachments_[i]));
-    rm->set_accessible_name("Remove attachment " + Glib::path_get_basename(attachments_[i]));
+    set_accessible_name(*rm, "Remove attachment " + Glib::path_get_basename(attachments_[i]));
     auto idx = i;
     rm->signal_clicked().connect([this, idx]() {
       if (idx < attachments_.size()) attachments_.erase(attachments_.begin() + idx);
@@ -216,7 +214,7 @@ void ComposerWindow::set_busy(bool busy, const Glib::ustring& status) {
 
 void ComposerWindow::announce(const Glib::ustring& msg) {
   if (!app_.settings()->get_boolean("announce-actions")) return;
-  status_.announce(msg, Gtk::AccessibleAnnouncementPriority::MEDIUM);
+  status_.announce(msg, Gtk::Accessible::AnnouncementPriority::MEDIUM);
 }
 
 }  // namespace aria

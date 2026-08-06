@@ -14,6 +14,15 @@ namespace {
 constexpr TlsMode kSecurityModes[] = {TlsMode::Ssl, TlsMode::StartTls,
                                       TlsMode::None};
 
+// Index of a TlsMode in the security drop-down. The drop-down's order is
+// {Ssl, StartTls, None}, which is NOT the TlsMode enum order ({None, StartTls,
+// Ssl}), so a plain static_cast<int> would map Ssl -> "None". Look it up.
+int index_of_tls(TlsMode m) {
+  for (int i = 0; i < 3; ++i)
+    if (kSecurityModes[i] == m) return i;
+  return 0;
+}
+
 struct Provider {
   const char* domain;
   const char* imap_host;
@@ -167,7 +176,7 @@ void SetupWizard::build_intro() {
   intro_box_.append(*secure);
 
   append_page(intro_box_);
-  set_page_type(intro_box_, Gtk::AssistantPageType::INTRO);
+  set_page_type(intro_box_, Gtk::AssistantPage::Type::INTRO);
   set_page_title(intro_box_, "Welcome");
 }
 
@@ -196,7 +205,7 @@ void SetupWizard::build_identity() {
   identity_grid_.attach(email_entry_, 1, 1, 1, 1);
 
   append_page(identity_grid_);
-  set_page_type(identity_grid_, Gtk::AssistantPageType::CONTENT);
+  set_page_type(identity_grid_, Gtk::AssistantPage::Type::CONTENT);
   set_page_title(identity_grid_, "Your identity");
 }
 
@@ -260,7 +269,7 @@ void SetupWizard::build_incoming() {
   incoming_box_.append(*hint);
 
   append_page(incoming_box_);
-  set_page_type(incoming_box_, Gtk::AssistantPageType::CONTENT);
+  set_page_type(incoming_box_, Gtk::AssistantPage::Type::CONTENT);
   set_page_title(incoming_box_, "Incoming mail (IMAP)");
 }
 
@@ -320,7 +329,7 @@ void SetupWizard::build_outgoing() {
   outgoing_box_.append(*hint);
 
   append_page(outgoing_box_);
-  set_page_type(outgoing_box_, Gtk::AssistantPageType::CONTENT);
+  set_page_type(outgoing_box_, Gtk::AssistantPage::Type::CONTENT);
   set_page_title(outgoing_box_, "Outgoing mail (SMTP)");
 }
 
@@ -338,7 +347,7 @@ void SetupWizard::build_summary() {
   summary_box_.append(summary_label_);
 
   append_page(summary_box_);
-  set_page_type(summary_box_, Gtk::AssistantPageType::CONFIRM);
+  set_page_type(summary_box_, Gtk::AssistantPage::Type::CONFIRM);
   set_page_title(summary_box_, "Review");
   set_page_complete(summary_box_, true);
 }
@@ -380,11 +389,11 @@ void SetupWizard::auto_detect(const std::string& email) {
   if (auto_config(email, ic, sc)) {
     imap_host_.set_text(ic.host);
     imap_port_.set_value(ic.port);
-    imap_security_.set_selected(static_cast<int>(ic.tls));
+    imap_security_.set_selected(index_of_tls(ic.tls));
     imap_user_.set_text(ic.username);
     smtp_host_.set_text(sc.host);
     smtp_port_.set_value(sc.port);
-    smtp_security_.set_selected(static_cast<int>(sc.smtp_tls));
+    smtp_security_.set_selected(index_of_tls(sc.tls));
     smtp_user_.set_text(sc.username);
   }
 }
@@ -425,11 +434,11 @@ void SetupWizard::do_test(bool imap) {
         if (r.empty()) {
           result->set_text("Connection successful.");
           result->announce("Connection test successful.",
-                           Gtk::AccessibleAnnouncementPriority::MEDIUM);
+                           Gtk::Accessible::AnnouncementPriority::MEDIUM);
         } else {
           result->set_text("Connection failed: " + r);
           result->announce("Connection test failed.",
-                           Gtk::AccessibleAnnouncementPriority::MEDIUM);
+                           Gtk::Accessible::AnnouncementPriority::MEDIUM);
         }
       });
 }

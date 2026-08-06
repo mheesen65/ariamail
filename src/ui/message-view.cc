@@ -1,5 +1,6 @@
 #include "message-view.hh"
 
+#include "a11y.hh"
 #include "../util/util.hh"
 
 #include <giomm/file.h>
@@ -25,13 +26,12 @@ MessageView::MessageView() : Gtk::Box(Gtk::Orientation::VERTICAL), alive_() {
   header_box_.set_spacing(2);
   header_box_.set_margin_start(12);
   header_box_.set_margin_end(12);
-  auto make_field = [this](Gtk::Label*& l) {
-    l = Gtk::make_managed<Gtk::Label>();
-    l->set_halign(Gtk::Align::START);
-    l->set_wrap();
-    l->set_xalign(0.0);
-    l->set_selectable(true);
-    header_box_.append(*l);
+  auto make_field = [this](Gtk::Label& l) {
+    l.set_halign(Gtk::Align::START);
+    l.set_wrap();
+    l.set_xalign(0.0);
+    l.set_selectable(true);
+    header_box_.append(l);
   };
   make_field(subject_label_);
   make_field(from_label_);
@@ -175,7 +175,7 @@ void MessageView::set_message(std::shared_ptr<FullMessage> msg,
     lab->set_hexpand(true);
     auto* save = Gtk::make_managed<Gtk::Button>("Save…");
     save->set_tooltip_text("Save attachment " + a.filename);
-    save->set_accessible_name("Save attachment " + a.filename);
+    set_accessible_name(*save, "Save attachment " + a.filename);
     save->signal_clicked().connect(
         sigc::bind(sigc::mem_fun(*this, &MessageView::on_save_attachment), a));
     row->append(*lab);
@@ -190,7 +190,7 @@ void MessageView::set_message(std::shared_ptr<FullMessage> msg,
                     (msg->summary.from_name.empty() ? msg->summary.from_email
                                                           : msg->summary.from_name) +
                     ": " + msg->summary.subject;
-  announce(ann, Gtk::AccessibleAnnouncementPriority::MEDIUM);
+  announce(ann, Gtk::Accessible::AnnouncementPriority::MEDIUM);
 }
 
 void MessageView::on_save_attachment(Attachment att) {
@@ -202,7 +202,7 @@ void MessageView::on_save_attachment(Attachment att) {
   if (!parent) return;
 
   std::weak_ptr<void> weak(alive_);
-  dlg->save(*parent, Glib::RefPtr<Gio::Cancellable>(),
+  dlg->save(*parent,
             [this, weak, att, dlg](Glib::RefPtr<Gio::AsyncResult>& res) {
               auto guard = weak.lock();
               if (!guard) return;
@@ -220,10 +220,10 @@ void MessageView::on_save_attachment(Attachment att) {
                     att.data.size()));
                 os->close();
                 announce("Attachment saved.",
-                         Gtk::AccessibleAnnouncementPriority::MEDIUM);
+                         Gtk::Accessible::AnnouncementPriority::MEDIUM);
               } catch (const Glib::Error& e) {
                 announce("Could not save attachment: " + std::string(e.what()),
-                         Gtk::AccessibleAnnouncementPriority::MEDIUM);
+                         Gtk::Accessible::AnnouncementPriority::MEDIUM);
               }
             });
 }

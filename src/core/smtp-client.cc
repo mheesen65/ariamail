@@ -24,7 +24,9 @@ namespace {
 // GnuTLS and does not expose CA-trust configuration through its public API,
 // so this is the strongest verification we can enable from here.
 void ssl_setup(struct mailstream_ssl_context* ctx, void* data) {
-  const char* host = static_cast<const char*>(data);
+  // data is pimpl_->host.data() (a writable char* in C++17); libetpan's setter
+  // takes char* (C API, no const), so we keep it as char* here.
+  char* host = static_cast<char*>(data);
   if (host && ctx) mailstream_ssl_set_server_name(ctx, host);
 }
 
@@ -77,8 +79,8 @@ std::string SmtpClient::connect(const ServerConfig& cfg,
   if (r != MAILSMTP_NO_ERROR) return smtp_err(r, "greeting");
 
   if (cfg.tls == TlsMode::StartTls) {
-    r = mailsmtp_socket_starttls_with_server_name(pimpl_->session,
-                                                  cfg.host.c_str());
+    r = mailsmtp_socket_starttls_with_callback(pimpl_->session, ssl_setup,
+                                                pimpl_->host.data());
     if (r != MAILSMTP_NO_ERROR) return smtp_err(r, "STARTTLS");
     // RFC 3207: the server's pre-TLS capabilities are void; re-EHLO to learn
     // what (if anything) is advertised over the secure channel.
