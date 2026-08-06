@@ -1,0 +1,47 @@
+# --- Meson / Ninja build output ---
+/build/
+/builddir/
+/subprojects/*
+!/subprojects/.gitkeep
+meson-logs/
+meson-info/
+*.tar.gz
+*.tar.xz
+
+# --- Compiled objects & binaries ---
+*.o
+*.obj
+*.so
+*.a
+*.dylib
+*.exe
+/ariamail
+/aria-mail
+/src/ariamail
+
+# --- Arch packaging artifacts (pkgs/ARCH) ---
+# makepkg (run from pkgs/ARCH per the PKGBUILD header) extracts sources into
+# pkgs/ARCH/src/ and builds into pkgs/ARCH/pkg/. Scope these to that path so
+# the project's own top-level src/ tree (the real C++ source) is NOT ignored.
+/pkgs/ARCH/src/
+/pkgs/ARCH/pkg/
+*.pkg.tar.zst
+*.pkg.tar.xz
+*.src.tar.gz
+
+# --- Editor / IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.*.un~
+.DS_Store
+compile_commands.json
+.cache/
+.clangd
+
+# --- Tags / cscope ---
+tags
+TAGS
+cscope.*

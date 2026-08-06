@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Aria Mail
+GenericName=Email Client
+Comment=Accessible, secure email client
+Comment[Accessibility]=Email client designed for screen-reader users
+Exec=ariamail
+Icon=org.ariamail
+Terminal=false
+Categories=Network;Email;Office;
+Keywords=mail;email;imap;smtp;accessible;screen-reader;
+StartupNotify=true

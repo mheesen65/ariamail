@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.ariamail" path="/org/ariamail/">
+    <!-- Mail checking -->
+    <key name="check-on-startup" type="b">
+      <default>true</default>
+      <summary>Check for new mail when the application starts</summary>
+    </key>
+    <key name="auto-refresh" type="b">
+      <default>true</default>
+      <summary>Check for new mail automatically</summary>
+    </key>
+    <key name="refresh-interval-minutes" type="i">
+      <range min="1" max="360"/>
+      <default>10</default>
+      <summary>Minutes between automatic mail checks</summary>
+    </key>
+
+    <!-- Reading -->
+    <key name="font-family" type="s">
+      <default>""</default>
+      <summary>Message body font family (empty means system default)</summary>
+    </key>
+    <key name="font-size" type="i">
+      <range min="8" max="48"/>
+      <default>12</default>
+      <summary>Message body font size in points</summary>
+    </key>
+    <key name="use-monospace" type="b">
+      <default>false</default>
+      <summary>Display message bodies in a monospace font</summary>
+    </key>
+    <key name="theme" type="s">
+      <choices>
+        <choice value="system"/>
+        <choice value="light"/>
+        <choice value="dark"/>
+      </choices>
+      <default>"system"</default>
+      <summary>Color scheme preference</summary>
+    </key>
+    <key name="show-headers" type="b">
+      <default>true</default>
+      <summary>Show the From/To/Subject/Date header block above the message body</summary>
+    </key>
+
+    <!-- Composing -->
+    <key name="reply-quote-style" type="s">
+      <choices>
+        <choice value="prefix"/>
+        <choice value="none"/>
+      </choices>
+      <default>"prefix"</default>
+      <summary>How to quote the original message in a reply</summary>
+    </key>
+
+    <!-- Accessibility -->
+    <key name="announce-new-mail" type="b">
+      <default>true</default>
+      <summary>Announce new mail through the screen reader</summary>
+    </key>
+    <key name="announce-actions" type="b">
+      <default>true</default>
+      <summary>Announce status changes (refreshing, sending, errors)</summary>
+    </key>
+
+    <!-- Window layout (persisted so the workspace is stable between runs) -->
+    <key name="window-width" type="i">
+      <default>1100</default>
+    </key>
+    <key name="window-height" type="i">
+      <default>760</default>
+    </key>
+    <key name="folder-pane-width" type="i">
+      <default>240</default>
+    </key>
+    <key name="message-pane-width" type="i">
+      <default>420</default>
+    </key>
+    <key name="maximized" type="b">
+      <default>false</default>
+    </key>
+  </schema>
+</schemalist>

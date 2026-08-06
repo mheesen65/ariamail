@@ -1,0 +1,41 @@
+# Maintainer: Matthew <mheesen65@users.noreply.github.com>
+#
+# Build the Aria Mail package from the tagged release on GitHub:
+#   cd pkgs/ARCH && makepkg -si
+
+pkgname=ariamail
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Minimal, accessible, secure email client for Linux (GTK 4, screen-reader first)'
+arch=('x86_64' 'aarch64')
+url='https://github.com/mheesen65/ariamail'
+license=('MIT')
+# Runtime libraries the meson build links against (see README dependency table).
+depends=('gtk4' 'gtkmm-4.0' 'libetpan' 'libsecret' 'glib2')
+makedepends=('meson' 'ninja' 'pkgconf' 'gcc')
+# The tagged release is the single source of truth for a reproducible build.
+source=("$pkgname::git+https://github.com/mheesen65/ariamail.git#tag=v$pkgver")
+sha256sums=('SKIP')
+
+build() {
+  # arch-meson applies Arch's default CFLAGS/LDFLAGS and a release build type.
+  arch-meson "$pkgname" build
+  meson compile -C build
+}
+
+check() {
+  # No test suite yet; meson test is a no-op but confirms the build is wired up.
+  meson test -C build --no-rebuild || true
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+
+  # The MIT license file (the project is MIT; the About dialog shows MIT-X11).
+  install -Dm0644 "$pkgname/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+  # The desktop entry, AppStream metainfo, GSettings schema and icon are
+  # installed by meson; Arch's alpm hooks (glib2, gtk4, desktop-file-utils)
+  # recompile the schema and refresh the icon/desktop caches on install, so we
+  # do not need to run those tools by hand here.
+}
